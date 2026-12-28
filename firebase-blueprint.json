@@ -1,0 +1,438 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user account, company info, and LedgerLens preferences.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 180 },
+        "companyName": { "type": "string", "maxLength": 160 },
+        "companyGstin": { "type": "string", "maxLength": 20 },
+        "companyAddress": { "type": "string", "maxLength": 300 },
+        "currency": { "type": "string", "enum": ["INR", "USD", "EUR", "GBP"] },
+        "defaultGstRate": { "type": "number" },
+        "fiscalYearStart": { "type": "string", "maxLength": 20 },
+        "roleTitle": { "type": "string", "maxLength": 100 },
+        "appRole": { "type": "string", "enum": ["Finance Executive", "Finance Manager", "Administrator"] },
+        "notifyOverdue": { "type": "boolean" },
+        "notifyDuplicates": { "type": "boolean" },
+        "notifyMatches": { "type": "boolean" },
+        "notifyInvoices": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "displayName", "email", "currency", "defaultGstRate", "notifyOverdue", "notifyDuplicates", "notifyMatches", "notifyInvoices", "createdAt", "updatedAt"]
+    },
+    "Invoice": {
+      "title": "Invoice",
+      "description": "Structured invoice record extracted via OCR/AI or entered manually.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "invoiceNumber": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "invoiceDate": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "dueDate": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "vendorId": { "type": "string", "maxLength": 128 },
+        "vendorName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "customerName": { "type": "string", "maxLength": 160 },
+        "gstin": { "type": "string", "maxLength": 20 },
+        "subtotal": { "type": "number" },
+        "taxAmount": { "type": "number" },
+        "gstRate": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "paidAmount": { "type": "number" },
+        "currency": { "type": "string", "enum": ["INR", "USD", "EUR", "GBP"] },
+        "paymentTerms": { "type": "string", "maxLength": 80 },
+        "category": { "type": "string", "maxLength": 60 },
+        "status": { "type": "string", "enum": ["Paid", "Unpaid", "Partially Paid", "Overdue", "Pending Verification"] },
+        "source": { "type": "string", "enum": ["manual", "ai_extracted", "demo"] },
+        "fileName": { "type": "string", "maxLength": 200 },
+        "documentId": { "type": "string", "maxLength": 128 },
+        "poNumber": { "type": "string", "maxLength": 64 },
+        "approvalStatus": { "type": "string", "enum": ["Pending Approval", "Approved", "Rejected"] },
+        "approvedBy": { "type": "string", "maxLength": 120 },
+        "approvedAt": { "type": "string", "maxLength": 40 },
+        "rejectionReason": { "type": "string", "maxLength": 400 },
+        "creditAdjustedAmount": { "type": "number" },
+        "debitAdjustedAmount": { "type": "number" },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "invoiceNumber", "invoiceDate", "dueDate", "vendorName", "subtotal", "taxAmount", "gstRate", "totalAmount", "paidAmount", "currency", "status", "source", "createdAt", "updatedAt"]
+    },
+    "UploadedDocument": {
+      "title": "UploadedDocument",
+      "description": "Metadata for uploaded invoice documents and their OCR extraction status.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fileName": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "mimeType": { "type": "string", "maxLength": 80 },
+        "fileSizeBytes": { "type": "number" },
+        "status": { "type": "string", "enum": ["processed", "verified", "failed", "pending"] },
+        "invoiceId": { "type": "string", "maxLength": 128 },
+        "invoiceNumber": { "type": "string", "maxLength": 64 },
+        "extractedCount": { "type": "number" },
+        "uncertainCount": { "type": "number" },
+        "missingCount": { "type": "number" },
+        "errorMessage": { "type": "string", "maxLength": 400 },
+        "uploadedDate": { "type": "string", "maxLength": 30 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "fileName", "mimeType", "fileSizeBytes", "status", "extractedCount", "uncertainCount", "missingCount", "uploadedDate", "createdAt", "updatedAt"]
+    },
+    "BankTransaction": {
+      "title": "BankTransaction",
+      "description": "Parsed bank statement entry imported via CSV/Excel or sample data.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "transactionId": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "transactionDate": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "debitAmount": { "type": "number" },
+        "creditAmount": { "type": "number" },
+        "transactionType": { "type": "string", "enum": ["Debit", "Credit"] },
+        "referenceNumber": { "type": "string", "maxLength": 80 },
+        "accountDetails": { "type": "string", "maxLength": 120 },
+        "isDuplicate": { "type": "boolean" },
+        "duplicateOfId": { "type": "string", "maxLength": 128 },
+        "source": { "type": "string", "enum": ["csv_upload", "excel_upload", "manual", "demo"] },
+        "matchStatus": { "type": "string", "enum": ["Matched", "Partially Matched", "Mismatch", "Unmatched"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "transactionId", "transactionDate", "description", "debitAmount", "creditAmount", "isDuplicate", "source", "matchStatus", "createdAt", "updatedAt"]
+    },
+    "LedgerEntry": {
+      "title": "LedgerEntry",
+      "description": "Double-entry digital ledger record linked to confirmed invoices and approved payments.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "entryCode": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "date": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "invoiceId": { "type": "string", "maxLength": 128 },
+        "invoiceNumber": { "type": "string", "maxLength": 80 },
+        "counterparty": { "type": "string", "maxLength": 160 },
+        "debit": { "type": "number" },
+        "credit": { "type": "number" },
+        "referenceNumber": { "type": "string", "maxLength": 120 },
+        "entryType": { "type": "string", "enum": ["invoice", "payment", "adjustment", "credit_note", "debit_note"] },
+        "source": { "type": "string", "enum": ["auto_invoice", "auto_reconciliation", "auto_note", "manual", "demo"] },
+        "deduplicationKey": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "notes": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "entryCode", "date", "description", "counterparty", "debit", "credit", "entryType", "source", "deduplicationKey", "createdAt", "updatedAt"]
+    },
+    "ReconciliationRecord": {
+      "title": "ReconciliationRecord",
+      "description": "Matching result linking one or more invoices and bank transactions.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "invoiceId": { "type": "string", "maxLength": 128 },
+        "invoiceIds": { "type": "array" },
+        "invoiceNumber": { "type": "string", "maxLength": 120 },
+        "vendorName": { "type": "string", "maxLength": 160 },
+        "invoiceAmount": { "type": "number" },
+        "transactionId": { "type": "string", "maxLength": 128 },
+        "transactionIds": { "type": "array" },
+        "paymentRecordIds": { "type": "array" },
+        "paymentAmount": { "type": "number" },
+        "variance": { "type": "number" },
+        "confidence": { "type": "number" },
+        "matchCategory": { "type": "string", "enum": ["Exact Match", "High Confidence", "Possible Match", "Unmatched"] },
+        "matchType": { "type": "string", "enum": ["one_to_one", "one_to_many", "many_to_one", "partial", "duplicate", "unmatched"] },
+        "reviewStatus": { "type": "string", "enum": ["auto_approved", "approved", "pending_review", "rejected", "unmatched"] },
+        "matchStatus": { "type": "string", "enum": ["Matched", "Partially Matched", "Mismatch", "Unmatched"] },
+        "reasons": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "invoiceNumber", "vendorName", "invoiceAmount", "paymentAmount", "variance", "confidence", "matchCategory", "matchType", "reviewStatus", "matchStatus", "invoiceIds", "transactionIds", "reasons", "createdAt", "updatedAt"]
+    },
+    "ReconciliationRun": {
+      "title": "ReconciliationRun",
+      "description": "Audit history entry capturing summary results of each reconciliation execution.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "runDate": { "type": "string", "minLength": 8, "maxLength": 30 },
+        "totalChecked": { "type": "number" },
+        "matchedCount": { "type": "number" },
+        "partialCount": { "type": "number" },
+        "unmatchedCount": { "type": "number" },
+        "mismatchCount": { "type": "number" },
+        "duplicateCount": { "type": "number" },
+        "accuracyPercent": { "type": "number" },
+        "summaryNote": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "runDate", "totalChecked", "matchedCount", "partialCount", "unmatchedCount", "mismatchCount", "duplicateCount", "accuracyPercent", "createdAt"]
+    },
+    "AppNotification": {
+      "title": "AppNotification",
+      "description": "User alerts for uploads, overdue invoices, duplicates, ledger updates, and reconciliations.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["invoice_uploaded", "invoice_processed", "payment_matched", "invoice_overdue", "duplicate_detected", "reconciliation_completed", "mismatch_detected", "approval_updated", "po_mismatch", "note_applied"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "read": { "type": "boolean" },
+        "severity": { "type": "string", "enum": ["info", "success", "warning", "error"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "type", "title", "message", "read", "severity", "createdAt"]
+    },
+    "Vendor": {
+      "title": "Vendor",
+      "description": "Supplier profile with GSTIN (unverified unless authorized integration configured), contact info, and payment terms.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 160 },
+        "gstin": { "type": "string", "maxLength": 20 },
+        "contactPerson": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 180 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "address": { "type": "string", "maxLength": 300 },
+        "paymentTerms": { "type": "string", "maxLength": 80 },
+        "bankAccountLast4": { "type": "string", "maxLength": 8 },
+        "category": { "type": "string", "maxLength": 60 },
+        "status": { "type": "string", "enum": ["Active", "On Hold"] },
+        "notes": { "type": "string", "maxLength": 600 },
+        "source": { "type": "string", "enum": ["manual", "auto_created", "demo"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "status", "source", "createdAt", "updatedAt"]
+    },
+    "PurchaseOrder": {
+      "title": "PurchaseOrder",
+      "description": "Purchase order issued to a supplier with line items for 3-way matching.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "poNumber": { "type": "string", "maxLength": 64 },
+        "vendorId": { "type": "string", "maxLength": 128 },
+        "vendorName": { "type": "string", "maxLength": 160 },
+        "poDate": { "type": "string", "maxLength": 20 },
+        "expectedDeliveryDate": { "type": "string", "maxLength": 20 },
+        "status": { "type": "string", "enum": ["Open", "Partially Received", "Closed", "Cancelled"] },
+        "currency": { "type": "string", "enum": ["INR", "USD", "EUR", "GBP"] },
+        "lineItems": { "type": "array" },
+        "subtotal": { "type": "number" },
+        "taxAmount": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "notes": { "type": "string", "maxLength": 600 },
+        "source": { "type": "string", "enum": ["manual", "demo"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "poNumber", "vendorName", "poDate", "status", "currency", "lineItems", "subtotal", "taxAmount", "totalAmount", "source", "createdAt", "updatedAt"]
+    },
+    "GoodsReceivedNote": {
+      "title": "GoodsReceivedNote",
+      "description": "GRN confirming physical goods or services received against a PO.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "grnNumber": { "type": "string", "maxLength": 64 },
+        "poId": { "type": "string", "maxLength": 128 },
+        "poNumber": { "type": "string", "maxLength": 64 },
+        "vendorId": { "type": "string", "maxLength": 128 },
+        "vendorName": { "type": "string", "maxLength": 160 },
+        "receivedDate": { "type": "string", "maxLength": 20 },
+        "receivedBy": { "type": "string", "maxLength": 120 },
+        "lineItems": { "type": "array" },
+        "totalReceivedAmount": { "type": "number" },
+        "notes": { "type": "string", "maxLength": 600 },
+        "source": { "type": "string", "enum": ["manual", "demo"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "grnNumber", "poNumber", "vendorName", "receivedDate", "lineItems", "totalReceivedAmount", "source", "createdAt", "updatedAt"]
+    },
+    "ThreeWayDecision": {
+      "title": "ThreeWayDecision",
+      "description": "Manual approval or rejection override on a PO/GRN/Invoice 3-way match.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "poNumber": { "type": "string", "maxLength": 64 },
+        "invoiceNumber": { "type": "string", "maxLength": 64 },
+        "decision": { "type": "string", "enum": ["Approved", "Rejected"] },
+        "decidedBy": { "type": "string", "maxLength": 120 },
+        "decidedByRole": { "type": "string", "enum": ["Finance Executive", "Finance Manager", "Administrator"] },
+        "decidedAt": { "type": "string", "maxLength": 40 },
+        "reason": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "poNumber", "invoiceNumber", "decision", "decidedBy", "decidedByRole", "decidedAt", "createdAt", "updatedAt"]
+    },
+    "CreditDebitNote": {
+      "title": "CreditDebitNote",
+      "description": "Credit or Debit note linked to an original invoice.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "noteNumber": { "type": "string", "maxLength": 64 },
+        "noteType": { "type": "string", "enum": ["Credit Note", "Debit Note"] },
+        "noteDate": { "type": "string", "maxLength": 20 },
+        "invoiceId": { "type": "string", "maxLength": 128 },
+        "invoiceNumber": { "type": "string", "maxLength": 64 },
+        "vendorName": { "type": "string", "maxLength": 160 },
+        "amount": { "type": "number" },
+        "taxAmount": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "reason": { "type": "string", "maxLength": 300 },
+        "status": { "type": "string", "enum": ["Applied", "Draft", "Voided"] },
+        "fileName": { "type": "string", "maxLength": 200 },
+        "notes": { "type": "string", "maxLength": 600 },
+        "source": { "type": "string", "enum": ["manual", "demo"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "noteNumber", "noteType", "noteDate", "invoiceId", "invoiceNumber", "vendorName", "amount", "taxAmount", "totalAmount", "status", "source", "createdAt", "updatedAt"]
+    },
+    "AnomalyReview": {
+      "title": "AnomalyReview",
+      "description": "Human review decision for a flagged duplicate or anomaly alert.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "anomalyId": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["Open", "Reviewed", "Dismissed", "Escalated"] },
+        "note": { "type": "string", "maxLength": 500 },
+        "reviewedBy": { "type": "string", "maxLength": 120 },
+        "reviewedAt": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "anomalyId", "status", "reviewedBy", "reviewedAt", "createdAt", "updatedAt"]
+    },
+    "AuditLogEntry": {
+      "title": "AuditLogEntry",
+      "description": "Append-only audit trail recording user actions, timestamps, and value changes.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "actorName": { "type": "string", "maxLength": 120 },
+        "actorEmail": { "type": "string", "maxLength": 180 },
+        "actorRole": { "type": "string", "enum": ["Finance Executive", "Finance Manager", "Administrator"] },
+        "action": { "type": "string", "maxLength": 80 },
+        "entityType": { "type": "string", "maxLength": 60 },
+        "entityId": { "type": "string", "maxLength": 128 },
+        "entityLabel": { "type": "string", "maxLength": 160 },
+        "previousValue": { "type": "string", "maxLength": 500 },
+        "newValue": { "type": "string", "maxLength": 500 },
+        "summary": { "type": "string", "maxLength": 400 },
+        "timestampIso": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "actorName", "actorRole", "action", "entityType", "entityLabel", "summary", "timestampIso", "createdAt"]
+    },
+    "PaymentRecord": {
+      "title": "PaymentRecord",
+      "description": "Separate payment record connecting invoices, ledger entries, and actual bank transactions.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "paymentNumber": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "paymentDate": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "invoiceId": { "type": "string", "maxLength": 128 },
+        "invoiceNumber": { "type": "string", "maxLength": 80 },
+        "vendorName": { "type": "string", "maxLength": 160 },
+        "direction": { "type": "string", "enum": ["Outflow", "Inflow"] },
+        "amount": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["NEFT", "RTGS", "IMPS", "UPI", "Bank Transfer", "Cheque", "Card", "Other"] },
+        "referenceNumber": { "type": "string", "maxLength": 120 },
+        "bankTransactionId": { "type": "string", "maxLength": 128 },
+        "bankTxnRef": { "type": "string", "maxLength": 80 },
+        "ledgerEntryId": { "type": "string", "maxLength": 128 },
+        "verificationStatus": { "type": "string", "enum": ["Pending Verification", "Verified", "Rejected"] },
+        "source": { "type": "string", "enum": ["reconciliation", "bank_manual", "ledger_manual", "demo"] },
+        "notes": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "paymentNumber", "paymentDate", "vendorName", "direction", "amount", "paymentMethod", "verificationStatus", "source", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile and company settings document."
+    },
+    "/users/{userId}/invoices/{invoiceId}": {
+      "schema": { "$ref": "#/entities/Invoice" },
+      "description": "User-owned invoice records."
+    },
+    "/users/{userId}/documents/{docId}": {
+      "schema": { "$ref": "#/entities/UploadedDocument" },
+      "description": "User-owned uploaded document metadata and OCR extraction metrics."
+    },
+    "/users/{userId}/transactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/BankTransaction" },
+      "description": "User-owned bank statement transactions."
+    },
+    "/users/{userId}/ledger/{entryId}": {
+      "schema": { "$ref": "#/entities/LedgerEntry" },
+      "description": "User-owned digital ledger entries (debits, credits, invoice/payment/note references)."
+    },
+    "/users/{userId}/reconciliations/{reconciliationId}": {
+      "schema": { "$ref": "#/entities/ReconciliationRecord" },
+      "description": "User-owned invoice-to-transaction reconciliation matches."
+    },
+    "/users/{userId}/reconciliationRuns/{runId}": {
+      "schema": { "$ref": "#/entities/ReconciliationRun" },
+      "description": "Historical log of reconciliation engine executions."
+    },
+    "/users/{userId}/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/AppNotification" },
+      "description": "User-owned financial alert notifications."
+    },
+    "/users/{userId}/vendors/{vendorId}": {
+      "schema": { "$ref": "#/entities/Vendor" },
+      "description": "User-owned vendor master records."
+    },
+    "/users/{userId}/purchaseOrders/{poId}": {
+      "schema": { "$ref": "#/entities/PurchaseOrder" },
+      "description": "User-owned purchase orders."
+    },
+    "/users/{userId}/grns/{grnId}": {
+      "schema": { "$ref": "#/entities/GoodsReceivedNote" },
+      "description": "User-owned goods received notes."
+    },
+    "/users/{userId}/threeWayDecisions/{decisionId}": {
+      "schema": { "$ref": "#/entities/ThreeWayDecision" },
+      "description": "User-owned manual 3-way match review decisions."
+    },
+    "/users/{userId}/creditDebitNotes/{noteId}": {
+      "schema": { "$ref": "#/entities/CreditDebitNote" },
+      "description": "User-owned credit and debit notes linked to invoices."
+    },
+    "/users/{userId}/anomalyReviews/{anomalyId}": {
+      "schema": { "$ref": "#/entities/AnomalyReview" },
+      "description": "User-owned human review statuses for flagged anomalies."
+    },
+    "/users/{userId}/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLogEntry" },
+      "description": "Append-only immutable audit trail for user actions."
+    },
+    "/users/{userId}/paymentRecords/{paymentId}": {
+      "schema": { "$ref": "#/entities/PaymentRecord" },
+      "description": "User-owned payment records linked to invoices, ledger entries, and verified bank transactions."
+    }
+  }
+}

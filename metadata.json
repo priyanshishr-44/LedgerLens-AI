@@ -1,0 +1,6 @@
+{
+  "name": "SMARTRECON",
+  "description": "AI-powered automatic invoice management and financial reconciliation platform with OCR extraction, intelligent transaction matching, analytics, and Gemini financial assistant.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
